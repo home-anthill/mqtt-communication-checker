@@ -1,5 +1,7 @@
 # Repository Guidelines
 
+Use ASCII hyphen-minus (U+002D, `-`) for minus signs in project files. Replace Unicode minus signs (U+2212) with ASCII hyphen-minus when editing.
+
 ## Project Structure & Module Organization
 
 This is a Poetry-managed Python utility for local MQTT communication checks.

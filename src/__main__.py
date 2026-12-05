@@ -10,7 +10,7 @@ import socket
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_FLOOR
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -620,7 +620,7 @@ def build_feature_choices(api_devices_collection, sensors_collection, controller
                 backing_document=backing_document,
             )
             if selection.feature_name == "temperatureStatus":
-                selection.display_name = "temperatureStatus (random code 0–5)"
+                selection.display_name = "temperatureStatus (random code 0-7)"
             elif selection.feature_type == "sensor" and selection.feature_name == "mode":
                 selection.display_name = "mode (random normal value: 0, 1, 2)"
             elif selection.feature_name != ONLINE_FEATURE_NAME:
@@ -642,7 +642,7 @@ def build_feature_choices(api_devices_collection, sensors_collection, controller
                     )
                 )
             if selection.feature_type == "sensor" and selection.feature_name == "temperatureStatus":
-                for code in range(6):
+                for code in range(8):
                     status_selection = selection.model_copy(update={
                         "display_name": f"{selection.feature_name} (code {code})", "fixed_value": code,
                     })
@@ -794,7 +794,7 @@ def generate_random_feature_value(selection):
     if selection.fixed_value is not None:
         return selection.fixed_value
     if feature_name == "temperatureStatus":
-        return random.randint(0, 5)
+        return random.randint(0, 7)
     if feature_name == ONLINE_FEATURE_NAME:
         return None
 
@@ -884,7 +884,7 @@ def publish_online_update(online_sensor):
 
 
 def alarm_type_for_sensor_value(feature_name, value):
-    if feature_name == "temperatureStatus" and value in range(1, 6):
+    if feature_name == "temperatureStatus" and value in range(1, 8):
         return "temperature-status"
     if feature_name == "motion" and value == 1:
         return "motion"
@@ -998,6 +998,28 @@ def run_selected_controller(controllers_collection, selection, value):
     return 0
 
 
+def seed_device_network_metadata(api_devices_collection, planned_values):
+    device_ids = dict.fromkeys(planned.selection.device_id for planned in planned_values)
+    now = datetime.now(timezone.utc)
+    for device_id in device_ids:
+        updates: dict[str, str | datetime] = {}
+        # Use private LAN addresses and public-IP examples reserved for documentation.
+        if random.choice((True, False)):
+            updates["lanIp"] = f"192.168.{random.randint(0, 255)}.{random.randint(1, 254)}"
+            updates["lanIpUpdatedAt"] = now - timedelta(seconds=random.randrange(30 * 24 * 60 * 60))
+        if random.choice((True, False)):
+            updates["publicIp"] = f"203.0.113.{random.randint(1, 254)}"
+            updates["publicIpUpdatedAt"] = now - timedelta(seconds=random.randrange(30 * 24 * 60 * 60))
+
+        if updates:
+            try:
+                result = api_devices_collection.update_one({"_id": device_id}, {"$set": updates})
+            except PyMongoError as err:
+                raise RuntimeError(f"Could not seed network metadata for device {device_id}: {err}") from err
+            if result.matched_count == 0:
+                raise RuntimeError(f"Could not seed network metadata: device {device_id} no longer exists")
+
+
 def run_planned_feature_values(sensors_collection, controllers_collection, redis_client, planned_values):
     failures = 0
     for index, planned in enumerate(planned_values, start=1):
@@ -1083,6 +1105,7 @@ def main(argv=None):
 
             planned_values = plan_selected_feature_values(selections)
         print_planned_feature_values(planned_values)
+        seed_device_network_metadata(api_devices_collection, planned_values)
 
         return run_planned_feature_values(sensors_collection, controllers_collection, redis_client, planned_values)
     except RuntimeError as err:

@@ -81,6 +81,8 @@ Feature rows include the feature UUID next to the feature name.
 
 Use `--all` to skip the profile and feature selectors. In this mode, the checker sends every selectable sensor and controller feature across all profiles, and skips features whose values cannot be generated.
 
+For each device with a planned MQTT value, the checker independently decides whether to seed a LAN IP and a public IP in the local device document. Each generated address gets its own random update time from the previous 30 days. Skipped fields retain their existing values. Public IP examples use the documentation range `203.0.113.0/24`.
+
 Useful environment overrides:
 
 ```bash
@@ -176,7 +178,7 @@ message with a fresh nonce:
 and do not produce alarms.
 
 The feature selector labels generated values with `(random value)` and uses
-`temperatureStatus (random code 0–5)` for the random status option. The separate
+`temperatureStatus (random code 0–7)` for the random status option. The separate
 `temperatureStatus (code N)` options always send the specified code. The `-`
 column means the feature has no measurement unit.
 
