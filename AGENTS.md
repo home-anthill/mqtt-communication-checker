@@ -2,6 +2,8 @@
 
 Use ASCII hyphen-minus (U+002D, `-`) for minus signs in project files. Replace Unicode minus signs (U+2212) with ASCII hyphen-minus when editing.
 
+Assume the current design and data format in code changes and explanations. Omit legacy compatibility, fallbacks, and migration paths unless the user explicitly requests them.
+
 ## Project Structure & Module Organization
 
 This is a Poetry-managed Python utility for local MQTT communication checks.
