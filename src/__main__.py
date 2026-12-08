@@ -75,10 +75,6 @@ SENSOR_FEATURE_RANDOM_VALUES = {
 }
 
 MODEL_CONTROLLER_RANDOM_VALUES = {
-    "ac-beko": {
-        "setpoint": list(range(17, 31)),
-        "fanSpeed": [0, 1, 2, 4, 5],
-    },
     "ac-lg": {
         "setpoint": list(range(16, 31)),
         "fanSpeed": [10, 2, 0, 5],

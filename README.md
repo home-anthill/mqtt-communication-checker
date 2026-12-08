@@ -207,7 +207,6 @@ Generated command values include:
 For AC controller models, generated command values are constrained to the firmware-supported ranges before any stored device spec is used:
 
 - `ac-lg`: `setpoint` from `16` to `30`, `fanSpeed` values `1`, `2`, `3`, or `4`
-- `ac-beko`: `setpoint` from `17` to `30`, `fanSpeed` values `1`, `2`, `3`, `4`, or `5`
 
 
 ## :open_book: Documentation :open_book:
