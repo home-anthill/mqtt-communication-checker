@@ -3,4 +3,7 @@
 .vscode
 __pycache__
 venv/
+.venv/
+.env
+dist/
 mqtt_communication_checker.egg-info/

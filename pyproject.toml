@@ -22,7 +22,7 @@ questionary = "^2.1.1"
 pyrefly = "^1.4.0"
 
 [tool.poetry.group.dev.dependencies]
-pyrefly = "^1.5.2"
+pyrefly = "^1.5.3"
 pip-audit = "^2.10.1"
 
 [tool.pyrefly]
